@@ -210,7 +210,7 @@ addEventListener('pageshow', e => { if (e.persisted) $$('[style*=view-transition
   const near = new IntersectionObserver(l => l.forEach(async e => {
     if (!e.isIntersecting) return; near.unobserve(e.target); const box = e.target, sec = box.closest('.object'), ctl = $('.ctl', sec);
     try {
-      const v = await (await import('./model.js')).view(box); ctl.hidden = false; const mode = $('[data-mode]', ctl), slide = $('input', ctl); let spin = 'spin' in box.dataset && !still, seen = true, last = 0, x, y;
+      const v = await (await import('./model.js')).view(box); ctl.hidden = false; $('.still', box)?.remove(); const mode = $('[data-mode]', ctl), slide = $('input', ctl); let spin = 'spin' in box.dataset && !still, seen = true, last = 0, x, y;
       slide.oninput = () => { v.open = slide.value / 100; }; mode.onclick = () => { v.lines = !v.lines; mode.setAttribute('aria-pressed', v.lines); };
       addEventListener('tone', () => v.repaint());
       const turn = t => { if (!spin) return; if (seen && !document.hidden) v.turn(Math.min(50, t - last) * .00016); last = t; requestAnimationFrame(turn); };
@@ -219,6 +219,6 @@ addEventListener('pageshow', e => { if (e.persisted) $$('[style*=view-transition
       box.addEventListener('pointermove', p => { if (x == null) return; v.turn((x - p.clientX) * .008, p.pointerType === 'touch' ? 0 : (p.clientY - y) * .006); [x, y] = [p.clientX, p.clientY]; });
       const up = () => { x = null; }; box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
       box.tabIndex = 0; box.addEventListener('keydown', k => { const d = { ArrowLeft: [.12, 0], ArrowRight: [-.12, 0], ArrowUp: [0, .08], ArrowDown: [0, -.08] }[k.key]; if (d) { k.preventDefault(); spin = false; v.turn(...d); } }); box.model = v;
-    } catch (err) { console.warn(err); const p = $('.words', sec); if (p) box.style.display = 'none'; else sec.classList.contains('s-screen') || (sec.style.display = 'none'); }
+    } catch (err) { console.warn(err); if ($('.still', box)) { box.style.cursor = 'auto'; return; } const p = $('.words', sec); if (p) box.style.display = 'none'; else sec.classList.contains('s-screen') || (sec.style.display = 'none'); }
   }), { rootMargin: '600px' }); $$('.obj[data-model]').forEach(b => near.observe(b));
 }
