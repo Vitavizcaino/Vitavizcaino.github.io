@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://vitavizcaino.github.io/sitemap.xml
